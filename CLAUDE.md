@@ -1,0 +1,3 @@
+# CLAUDE.md
+
+開工前先讀 [CONTRIBUTING.md](CONTRIBUTING.md)。
