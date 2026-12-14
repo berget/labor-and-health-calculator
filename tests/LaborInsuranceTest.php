@@ -64,9 +64,11 @@ class LaborInsuranceTest extends TestCase
     }
 
     /**
-     * Known wrong (LH-T03): a year without settings only raises warnings and yields null.
+     * Known wrong (LH-T03): a year without settings only raises warnings.
+     * The result also depends on the PHP version: min(0, null) yields 0 before 8.4
+     * (nothing is charged) and null from 8.4 on.
      */
-    public function testUnknownYearYieldsNullInsteadOfFailing(): void
+    public function testUnknownYearOnlyWarnsInsteadOfFailing(): void
     {
         set_error_handler(static fn (): bool => true, E_WARNING);
 
@@ -76,8 +78,10 @@ class LaborInsuranceTest extends TestCase
             restore_error_handler();
         }
 
+        $fee = PHP_VERSION_ID >= 80400 ? null : 0;
+
         $this->assertSame(
-            ['insured_salary' => null, 'employee_fee' => null, 'employer_fee' => null],
+            ['insured_salary' => null, 'employee_fee' => $fee, 'employer_fee' => $fee],
             $result
         );
     }
