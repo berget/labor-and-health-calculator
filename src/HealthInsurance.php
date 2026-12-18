@@ -2,6 +2,10 @@
 
 namespace LaborAndHealthCalculator;
 
+/**
+ * @deprecated Use {@see \LaborAndHealthCalculator\Insurance\HealthInsuranceCalculator} instead. This class has no insured salary grades, does not round to whole
+ *             dollars and is kept only so existing callers do not break; it will be removed in 3.0.0.
+ */
 class HealthInsurance
 {
     private $config;
