@@ -13,6 +13,9 @@
 | 加班費（月薪制） | `OvertimeCalculator` | 2024-01-01 起 | 倍率與進位依勞動部試算系統的公開原始碼；**期望值是手算，沒有用官方頁面逐組核對** |
 | 工時上限檢查 | `WorkingHoursChecker` | 2024-01-01 起 | 勞基法第 32、36 條；不檢查每週 40 小時 |
 | 特別休假（週年制） | `AnnualLeaveCalculator` | 2024-01-01 起 | 勞基法第 38 條與勞動部函釋；曆年制尚未支援 |
+| 平均工資 | `AverageWageCalculator` | 2024-01-01 起 | 勞基法第 2 條與施行細則第 2 條；工資總額與扣除期間由呼叫端提供 |
+| 預告期間、預告工資、資遣費（新舊制） | `SeveranceCalculator` | 2024-01-01 起 | 基數與進位對照勞動部資遣費試算系統原始碼；**期望值是手算，沒有用官方頁面逐組核對**；起算日為 29 到 31 日時日數可能與官方差一天 |
+| 舊制退休金 | `LaborStandardsRetirementCalculator` | 2024-01-01 起 | 勞基法第 55 條；不檢查是否符合退休條件 |
 | 請假規則與性平法假別 | `StatutoryLeaveCalculator` | 2024-01-01 起 | 婚假 2026-10-01 起 14 日；性平法新制依 2027-01-01 施行（行政院尚未正式公告，見下） |
 
 查不到規則的日期（保險類是 2026-01-01 以前，加班、工時、假別是 2024-01-01 以前）一律丟 `NoRuleForDate`，不會回傳 0 或猜測值。
@@ -117,6 +120,32 @@ echo $marriage->amount, ' ', $marriage->unit->value, "\n";
 ```
 
 新制施行日當天仍在請求期間內的權利適用新制（勞動部 Q&A）。`StatutoryLeaveCalculator` 只依你傳入的日期查表，遇到跨新制的案例，請傳入請求期間內、施行日當天或之後的日期；由事由日期自動判斷的功能（LH-T19）要等性別平等工作法施行細則正式公布才做。性別平等工作法新制的施行日採 2027-01-01，法條本文是「由行政院定之」，若正式公告的日期不同，需要更新規則檔。
+
+### 平均工資、資遣費與舊制退休金
+
+平均工資保持為分數，資遣費與退休金在最後一步進位（預設無條件進位，與勞動部試算系統相同；新舊制各自進位後相加）。月平均工資是日平均工資乘 30。
+
+```php
+use LaborAndHealthCalculator\Money\Ratio;
+use LaborAndHealthCalculator\Money\Rounding;
+use LaborAndHealthCalculator\Rules\FileRuleRepository;
+use LaborAndHealthCalculator\Severance\AverageWageCalculator;
+use LaborAndHealthCalculator\Severance\PensionScheme;
+use LaborAndHealthCalculator\Severance\SeveranceCalculator;
+
+$rules = FileRuleRepository::builtIn();
+$average = (new AverageWageCalculator($rules))->calculate(new DateTimeImmutable('2026-12-18'), new DateTimeImmutable('2020-03-01'), 183000);
+echo $average->days, ' ', $average->perDayRounded(Rounding::Nearest)->amount(), "\n";
+// expect: 183 1000
+
+$severance = new SeveranceCalculator($rules);
+// Daily average wage 1,200 (36,000 a month), 6 years 9 months 18 days of service.
+$old = $severance->severance(new DateTimeImmutable('2020-03-01'), new DateTimeImmutable('2026-12-18'), Ratio::of(1200), PensionScheme::old());
+$new = $severance->severance(new DateTimeImmutable('2020-03-01'), new DateTimeImmutable('2026-12-18'), Ratio::of(1200), PensionScheme::new());
+echo $old->total->amount(), ' ', $new->total->amount(), "\n";
+// expect: 246000 122400
+```
+
 
 ## 規則資料
 
