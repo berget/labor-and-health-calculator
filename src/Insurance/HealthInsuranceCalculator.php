@@ -36,13 +36,8 @@ final class HealthInsuranceCalculator
         }
 
         $grades = RuleValues::gradeCeilings($this->rules->resolve(self::ITEM, $date), 'grades');
-        foreach ($grades as [$amount, $ceiling]) {
-            if ($ceiling === null || $monthlySalary <= $ceiling) {
-                return Money::of($amount);
-            }
-        }
 
-        return Money::of($grades[array_key_last($grades)][0]);
+        return Money::of(RuleValues::gradeFor($grades, $monthlySalary));
     }
 
     public function calculate(int $monthlySalary, DateTimeImmutable $date, int $dependents = 0): HealthInsuranceResult

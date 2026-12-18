@@ -73,4 +73,20 @@ final class RuleValues
 
         return $list;
     }
+
+    /**
+     * Finds the lowest grade whose ceiling covers the salary; salaries above every ceiling take the top grade.
+     *
+     * @param non-empty-list<array{int, int|null}> $grades
+     */
+    public static function gradeFor(array $grades, int $salary): int
+    {
+        foreach ($grades as [$amount, $ceiling]) {
+            if ($ceiling === null || $salary <= $ceiling) {
+                return $amount;
+            }
+        }
+
+        return $grades[array_key_last($grades)][0];
+    }
 }
