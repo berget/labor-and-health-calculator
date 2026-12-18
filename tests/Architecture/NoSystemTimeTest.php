@@ -11,7 +11,7 @@ use PHPUnit\Framework\TestCase;
  */
 class NoSystemTimeTest extends TestCase
 {
-    private const SCANNED = ['Money', 'Exception', 'Rules', 'Result'];
+    private const SCANNED = ['Money', 'Exception', 'Rules', 'Result', 'Insurance'];
 
     public function testScannedDirectoriesNeverReadTheClock(): void
     {
