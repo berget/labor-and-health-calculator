@@ -11,6 +11,19 @@ class LaborInsurance
         $this->config = $config;
     }
 
+
+    /**
+     * 勞工保險的普通事故項目
+     *
+     * @param $actualSalary
+     */
+
+
+    /**
+     * @param $actualSalary
+     * @param $year
+     * @return array
+     */
     public function calculate($actualSalary, $year)
     {
         $settings = $this->config[$year];
