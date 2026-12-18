@@ -12,7 +12,7 @@ use PHPUnit\Framework\TestCase;
  */
 class NoFloatTest extends TestCase
 {
-    private const SCANNED = ['Money', 'Exception', 'Rules', 'Result', 'Insurance', 'Overtime', 'Leave'];
+    private const SCANNED = ['Money', 'Exception', 'Rules', 'Result', 'Insurance', 'Overtime', 'Leave', 'Severance'];
 
     public function testScannerFindsAtLeastOneFile(): void
     {
