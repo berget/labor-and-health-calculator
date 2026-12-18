@@ -10,8 +10,8 @@ use LaborAndHealthCalculator\Money\Money;
 use LaborAndHealthCalculator\Money\Ratio;
 use LaborAndHealthCalculator\Money\Rounding;
 use LaborAndHealthCalculator\Result\Line;
-use LaborAndHealthCalculator\Rules\Rule;
 use LaborAndHealthCalculator\Rules\RuleRepository;
+use LaborAndHealthCalculator\Rules\RuleValues;
 
 /**
  * Monthly labor insurance (ordinary accident) and employment insurance premiums.
@@ -39,7 +39,7 @@ final class LaborInsuranceCalculator
         }
 
         $rule = $this->rules->resolve(self::ITEM, $date);
-        $grades = $this->intList($rule, 'standard_grades');
+        $grades = RuleValues::intList($rule, 'standard_grades');
         foreach ($grades as $grade) {
             if ($monthlySalary <= $grade) {
                 return Money::of($grade);
@@ -76,18 +76,18 @@ final class LaborInsuranceCalculator
         }
 
         $rule = $this->rules->resolve(self::ITEM, $date);
-        if (!in_array($insuredSalary, $this->intList($rule, 'all_grades'), true)) {
+        if (!in_array($insuredSalary, RuleValues::intList($rule, 'all_grades'), true)) {
             throw new InvalidInput(sprintf('%d is not an insured salary grade on %s', $insuredSalary, $date->format('Y-m-d')));
         }
 
-        $employeeShare = $this->ratio($rule, 'employee_share');
-        $employerShare = $this->ratio($rule, 'employer_share');
+        $employeeShare = RuleValues::ratio($rule, 'employee_share');
+        $employerShare = RuleValues::ratio($rule, 'employer_share');
         $proration = Ratio::of($insuredDays, self::DAYS_IN_MONTH);
         $salary = Money::of($insuredSalary);
 
-        $components = [['普通事故保險費', $this->ratio($rule, 'ordinary_rate')]];
+        $components = [['普通事故保險費', RuleValues::ratio($rule, 'ordinary_rate')]];
         if ($employmentInsured) {
-            $components[] = ['就業保險費', $this->ratio($rule, 'employment_rate')];
+            $components[] = ['就業保險費', RuleValues::ratio($rule, 'employment_rate')];
         }
 
         $lines = [];
@@ -104,35 +104,5 @@ final class LaborInsuranceCalculator
         }
 
         return new LaborInsuranceResult($salary, $employee, $employer, $lines, [$rule->reference()]);
-    }
-
-    private function ratio(Rule $rule, string $key): Ratio
-    {
-        $value = $rule->values()[$key] ?? null;
-        if (!is_array($value) || count($value) !== 2 || !is_int($value[0] ?? null) || !is_int($value[1] ?? null)) {
-            throw new InvalidInput(sprintf('Rule "%s" value "%s" must be [numerator, denominator]', $rule->item(), $key));
-        }
-
-        return Ratio::of($value[0], $value[1]);
-    }
-
-    /**
-     * @return non-empty-list<int>
-     */
-    private function intList(Rule $rule, string $key): array
-    {
-        $value = $rule->values()[$key] ?? null;
-        if (!is_array($value) || $value === [] || !array_is_list($value)) {
-            throw new InvalidInput(sprintf('Rule "%s" value "%s" must be a non-empty list', $rule->item(), $key));
-        }
-        $list = [];
-        foreach ($value as $item) {
-            if (!is_int($item)) {
-                throw new InvalidInput(sprintf('Rule "%s" value "%s" must contain integers only', $rule->item(), $key));
-            }
-            $list[] = $item;
-        }
-
-        return $list;
     }
 }
