@@ -2,8 +2,7 @@
 
 // Labor insurance (ordinary accident) and employment insurance, effective 2027-01-01 (ROC 116).
 // Rates are [numerator, denominator]. The ordinary accident rate is the full rate (13%) minus the
-// 1% reduction. No official table for insured persons outside employment insurance was available
-// when this file was written, so that case follows the same reduction as the 115 table.
+// 1% reduction, which the official tables for insured persons with and without employment insurance both use.
 return [
     'item' => 'labor_insurance',
     'effective_from' => '2027-01-01',
@@ -18,6 +17,11 @@ return [
             'title' => '116年 勞工保險普通事故保險費及就業保險保險費合計之被保險人與投保單位分擔金額表',
             'url' => 'https://www.bli.gov.tw/Files/26671',
             'sha256' => '73ce02b26f4666a0c275ba0c16716aa1ee116d2c4dd4c1bce209ddb8cd98e8e1',
+        ],
+        [
+            'title' => '116年 勞工保險普通事故保險費被保險人與投保單位分擔金額表（不參加就業保險）',
+            'url' => 'https://www.bli.gov.tw/Files/26668',
+            'sha256' => '71924fdbf429ef580656f77fba969b8b0f2a251ccfa727c88732c0e8b91339c7',
         ],
     ],
     'values' => [
