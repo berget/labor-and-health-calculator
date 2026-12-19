@@ -201,3 +201,7 @@ composer analyse   # PHPStan
 ```
 
 協作規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。版本變更與升級說明見 [CHANGELOG.md](CHANGELOG.md)。
+
+## 授權
+
+[MIT](LICENSE)。計算結果僅供參考，發薪或申報前請以主管機關公告為準。
