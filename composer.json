@@ -2,7 +2,7 @@
   "name": "rewrite/labor-and-health-calculator",
   "description": "勞保與健保的計算模組",
   "minimum-stability": "stable",
-  "license": "proprietary",
+  "license": "MIT",
   "authors": [
     {
       "name": "james",
