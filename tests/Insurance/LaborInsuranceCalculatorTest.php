@@ -125,7 +125,14 @@ class LaborInsuranceCalculatorTest extends TestCase
     public function testDateBeforeSupportedRangeThrows(): void
     {
         $this->expectException(NoRuleForDate::class);
-        $this->calculator->calculate($this->input(30900, '2025-12-31'));
+        $this->calculator->calculate($this->input(30900, '2023-12-31'));
+    }
+
+    public function testRulesSwitchEachYearFrom2024(): void
+    {
+        $this->assertSame(27470, $this->calculator->calculate($this->input(27000, '2024-12-31'))->insuredSalary->amount());
+        $this->assertSame(28590, $this->calculator->calculate($this->input(27000, '2025-01-01'))->insuredSalary->amount());
+        $this->assertSame(29500, $this->calculator->calculate($this->input(27000, '2026-01-01'))->insuredSalary->amount());
     }
 
     #[DataProvider('invalidDays')]
