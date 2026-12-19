@@ -22,6 +22,10 @@ class LaborInsuranceGoldenTest extends TestCase
     public static function tables(): array
     {
         return [
+            '113 with employment insurance' => ['labor_insurance_113_with_employment.php', '2024-06-15', true],
+            '113 without employment insurance' => ['labor_insurance_113_without_employment.php', '2024-06-15', false],
+            '114 with employment insurance' => ['labor_insurance_114_with_employment.php', '2025-06-15', true],
+            '114 without employment insurance' => ['labor_insurance_114_without_employment.php', '2025-06-15', false],
             '115 with employment insurance' => ['labor_insurance_115_with_employment.php', '2026-06-15', true],
             '115 without employment insurance' => ['labor_insurance_115_without_employment.php', '2026-06-15', false],
             '116 without employment insurance' => ['labor_insurance_116_without_employment.php', '2027-06-15', false],

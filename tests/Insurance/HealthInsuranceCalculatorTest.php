@@ -114,6 +114,21 @@ class HealthInsuranceCalculatorTest extends TestCase
         $this->calculator->calculate(30000, new DateTimeImmutable('2027-01-01'));
     }
 
+    public function testRulesStartOn2024AndSwitchEachYear(): void
+    {
+        $this->assertSame(30300, $this->calculator->calculate(30000, new DateTimeImmutable('2024-01-01'))->insuredAmount->amount());
+        $this->assertSame(30300, $this->calculator->calculate(30000, new DateTimeImmutable('2025-12-31'))->insuredAmount->amount());
+        $this->assertSame(27470, $this->calculator->calculate(27000, new DateTimeImmutable('2024-12-31'))->insuredAmount->amount());
+        $this->assertSame(28590, $this->calculator->calculate(27000, new DateTimeImmutable('2025-01-01'))->insuredAmount->amount());
+        $this->assertSame(29500, $this->calculator->calculate(27000, new DateTimeImmutable('2026-01-01'))->insuredAmount->amount());
+    }
+
+    public function testTheDayBeforeTheFirstRuleThrows(): void
+    {
+        $this->expectException(NoRuleForDate::class);
+        $this->calculator->calculate(30000, new DateTimeImmutable('2023-12-31'));
+    }
+
     public function testInsuredAmountNotOnTheLadderThrows(): void
     {
         $this->expectException(InvalidInput::class);
