@@ -2,7 +2,7 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，版本號依 [語意化版本](https://semver.org/lang/zh-TW/)。
 
-## [2.0.0] - 未發布
+## [2.0.0] - 2026-12-19
 
 2.0.0 以全新的介面重寫計算核心：金額一律用整數與分數，不用浮點數；數值由內建規則依日期提供；每筆結果帶規則版本與官方原文的網址與 SHA-256。1.x 的舊類別仍保留，但已棄用。
 
@@ -15,6 +15,10 @@
 - 假別：`AnnualLeaveCalculator`（週年制特別休假與未休工資）、`StatutoryLeaveCalculator`（請假規則與性平法假別日數，含婚假 2026-10-01 起 14 日、性平法新制 2027-01-01 起）。
 - 離職：`AverageWageCalculator`、`SeveranceCalculator`（預告期間、預告工資、新舊制資遣費）、`LaborStandardsRetirementCalculator`（舊制退休金）。
 - 架構掃描測試：計算類別不得使用浮點數、不得讀系統時間。
+
+### 授權
+
+- 授權由 `proprietary` 改為 MIT，新增 `LICENSE`。
 
 ### 棄用
 
