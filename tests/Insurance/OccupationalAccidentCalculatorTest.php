@@ -9,6 +9,7 @@ use LaborAndHealthCalculator\Exception\InvalidInput;
 use LaborAndHealthCalculator\Exception\NoRuleForDate;
 use LaborAndHealthCalculator\Insurance\OccupationalAccidentCalculator;
 use LaborAndHealthCalculator\Money\Ratio;
+use LaborAndHealthCalculator\Money\Rounding;
 use LaborAndHealthCalculator\Rules\FileRuleRepository;
 use PHPUnit\Framework\Attributes\DataProvider;
 use PHPUnit\Framework\TestCase;
@@ -105,6 +106,20 @@ class OccupationalAccidentCalculatorTest extends TestCase
         $this->assertSame('occupational_accident', $result->rules[0]->item);
         $this->assertSame('2026-01-01', $result->rules[0]->effectiveFrom);
         $this->assertMatchesRegularExpression('/^[0-9a-f]{64}$/', $result->rules[0]->sources[0]->sha256);
+    }
+
+    public function testRoundingModeCanBeChosenByTheCaller(): void
+    {
+        // 30,300 x 1.1% = 333.3 for the industry component, 30,300 x 0.1% = 30.3 for commuting.
+        $rates = [Ratio::of(11, 1000), Ratio::of(1, 1000)];
+        $date = $this->d('2026-06-15');
+
+        $this->assertSame(363, $this->calculator->calculate(30000, $date, ...$rates)->employer->amount());
+        $this->assertSame(363, $this->calculator->calculate(30000, $date, ...$rates, rounding: Rounding::Nearest)->employer->amount());
+        $this->assertSame(365, $this->calculator->calculate(30000, $date, ...$rates, rounding: Rounding::Ceiling)->employer->amount());
+        $this->assertSame(363, $this->calculator->calculate(30000, $date, ...$rates, rounding: Rounding::Floor)->employer->amount());
+        $ceiling = $this->calculator->calculate(30000, $date, ...$rates, rounding: Rounding::Ceiling);
+        $this->assertSame([334, 31], array_map(static fn ($line): int => $line->amount->amount(), $ceiling->lines));
     }
 
     public function testDateBeforeSupportedRangeThrows(): void
