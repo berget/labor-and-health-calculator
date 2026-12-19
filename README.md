@@ -119,6 +119,34 @@ echo $marriage->amount, ' ', $marriage->unit->value, "\n";
 // expect: 14 day
 ```
 
+工時上限檢查與特別休假（週年制）：
+
+```php
+use LaborAndHealthCalculator\Leave\AnnualLeaveCalculator;
+use LaborAndHealthCalculator\Money\Ratio;
+use LaborAndHealthCalculator\Money\Rounding;
+use LaborAndHealthCalculator\Overtime\DayType;
+use LaborAndHealthCalculator\Overtime\OvertimeEntry;
+use LaborAndHealthCalculator\Overtime\WorkingHoursChecker;
+use LaborAndHealthCalculator\Rules\FileRuleRepository;
+
+$rules = FileRuleRepository::builtIn();
+
+// 22 weekdays of 10 hours (2 hours of overtime each) and one 13 hour day: over the 12 hour daily limit and over 46 overtime hours in the month.
+$entries = array_fill(0, 22, new OvertimeEntry(DayType::Weekday, 600));
+$entries[] = new OvertimeEntry(DayType::Weekday, 780);
+$report = (new WorkingHoursChecker($rules))->check(new DateTimeImmutable('2026-06-30'), $entries);
+echo implode(',', array_map(static fn ($v) => $v->code, $report->violations)), "\n";
+// expect: daily_limit,monthly_limit
+
+// Hired 2020-03-01, 6 years 9 months on 2026-12-18: 15 days. 1.5 unused days at a monthly wage of 36,000 pay 1,800.
+$annual = new AnnualLeaveCalculator($rules);
+$entitlement = $annual->entitlement(new DateTimeImmutable('2020-03-01'), new DateTimeImmutable('2026-12-18'));
+$pay = $annual->unusedLeavePay(36000, Ratio::of(3, 2), new DateTimeImmutable('2026-12-18'), Rounding::Ceiling);
+echo $entitlement->days, ' ', $pay->amount(), "\n";
+// expect: 15 1800
+```
+
 新制施行日當天仍在請求期間內的權利適用新制（勞動部 Q&A）。`StatutoryLeaveCalculator` 只依你傳入的日期查表，遇到跨新制的案例，請傳入請求期間內、施行日當天或之後的日期；由事由日期自動判斷的功能（LH-T19）要等性別平等工作法施行細則正式公布才做。性別平等工作法新制的施行日採 2027-01-01，法條本文是「由行政院定之」，若正式公告的日期不同，需要更新規則檔。
 
 ### 平均工資、資遣費與舊制退休金
@@ -172,4 +200,4 @@ composer test      # PHPUnit
 composer analyse   # PHPStan
 ```
 
-協作規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。
+協作規則見 [CONTRIBUTING.md](CONTRIBUTING.md)。版本變更與升級說明見 [CHANGELOG.md](CHANGELOG.md)。
