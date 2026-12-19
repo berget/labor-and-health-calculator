@@ -19,7 +19,8 @@ use LaborAndHealthCalculator\Rules\RuleValues;
  * The industry rate and the commuting rate depend on the employer and are supplied by the caller.
  * The law does not state a rounding rule or an official premium table, so each rate component is
  * prorated over 30 days and rounded half up on its own, the way labor insurance is. This is an
- * unverified assumption, tracked in issue LH-I08.
+ * unverified assumption, tracked in issue LH-I08, so the caller may pass another Rounding mode
+ * once the insurer's own figures say otherwise.
  */
 final class OccupationalAccidentCalculator
 {
@@ -47,6 +48,7 @@ final class OccupationalAccidentCalculator
         Ratio $industryRate,
         Ratio $commuteRate,
         int $insuredDays = self::DAYS_IN_MONTH,
+        Rounding $rounding = Rounding::Nearest,
     ): OccupationalAccidentResult {
         if ($insuredDays < 1 || $insuredDays > self::DAYS_IN_MONTH) {
             throw new InvalidInput(sprintf('Insured days must be between 1 and %d', self::DAYS_IN_MONTH));
@@ -57,8 +59,8 @@ final class OccupationalAccidentCalculator
 
         $salary = $this->insuredSalaryFor($monthlySalary, $date);
         $proration = Ratio::of($insuredDays, self::DAYS_IN_MONTH);
-        $industry = $salary->timesRatio($industryRate->times($proration), Rounding::Nearest);
-        $commute = $salary->timesRatio($commuteRate->times($proration), Rounding::Nearest);
+        $industry = $salary->timesRatio($industryRate->times($proration), $rounding);
+        $commute = $salary->timesRatio($commuteRate->times($proration), $rounding);
 
         return new OccupationalAccidentResult(
             $salary,

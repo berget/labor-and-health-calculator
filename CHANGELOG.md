@@ -2,6 +2,12 @@
 
 格式參考 [Keep a Changelog](https://keepachangelog.com/zh-TW/1.1.0/)，版本號依 [語意化版本](https://semver.org/lang/zh-TW/)。
 
+## [未發布]
+
+### 新增
+
+- `OccupationalAccidentCalculator::calculate()` 新增選用參數 `rounding`，預設仍是四捨五入，既有呼叫不受影響。職災保費的進位方式沒有官方資料可核對，呼叫端可依勞保局實際金額改用其他方式。
+
 ## [2.1.0] - 2026-12-20
 
 ### 新增
