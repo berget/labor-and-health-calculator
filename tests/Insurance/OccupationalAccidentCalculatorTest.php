@@ -110,6 +110,19 @@ class OccupationalAccidentCalculatorTest extends TestCase
     public function testDateBeforeSupportedRangeThrows(): void
     {
         $this->expectException(NoRuleForDate::class);
-        $this->calculator->calculate(30000, $this->d('2025-12-31'), Ratio::of(1, 100), Ratio::of(0));
+        $this->calculator->calculate(30000, $this->d('2023-12-31'), Ratio::of(1, 100), Ratio::of(0));
+    }
+
+    public function testGradesFollowTheOfficialTableOfEachYearFrom2024(): void
+    {
+        $grade = fn (int $salary, string $day): int => $this->calculator
+            ->calculate($salary, $this->d($day), Ratio::of(1, 100), Ratio::of(0))->insuredSalary->amount();
+
+        $this->assertSame(27470, $grade(27000, '2024-12-31'));
+        $this->assertSame(27600, $grade(27471, '2024-12-31'));
+        $this->assertSame(72800, $grade(80000, '2024-06-15'));
+        $this->assertSame(28590, $grade(27000, '2025-01-01'));
+        $this->assertSame(28800, $grade(28591, '2025-12-31'));
+        $this->assertSame(72800, $grade(80000, '2025-06-15'));
     }
 }

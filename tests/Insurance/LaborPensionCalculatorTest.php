@@ -154,6 +154,19 @@ class LaborPensionCalculatorTest extends TestCase
     public function testDateBeforeSupportedRangeThrows(): void
     {
         $this->expectException(NoRuleForDate::class);
-        $this->calculator->calculate(36300, $this->d('2025-12-31'));
+        $this->calculator->calculate(36300, $this->d('2023-12-31'));
+    }
+
+    public function testGradesFollowTheOfficialTableOfEachYearFrom2024(): void
+    {
+        $wage = static fn (self $t, int $actual, string $day): int => $t->calculator->calculate($actual, $t->d($day))->contributionWage->amount();
+
+        $this->assertSame(27470, $wage($this, 27470, '2024-12-31'));
+        $this->assertSame(27600, $wage($this, 27471, '2024-12-31'));
+        $this->assertSame(27600, $wage($this, 27471, '2025-01-01'));
+        $this->assertSame(28590, $wage($this, 27601, '2025-12-31'));
+        $this->assertSame(28800, $wage($this, 28591, '2025-06-15'));
+        $this->assertSame(150000, $wage($this, 200000, '2024-06-15'));
+        $this->assertSame(150000, $wage($this, 200000, '2025-06-15'));
     }
 }
